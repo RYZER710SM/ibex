@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IBEX AI — Alpine Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Puter.js for free, keyless browser-based AI & Image Generation -->
+  <script src="https://js.puter.com/v2/"></script>
+  <!-- Marked.js for clean Markdown & Code Block rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Fonts: Anthropic-style Editorial Serif (Instrument Serif) + SF/Inter + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"SF Mono"', '"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            alpineSky: '#EAF2F8',
+            alpineFrost: '#F8FAFC',
+            macGlass: 'rgba(255, 255, 255, 0.72)',
+            macSidebar: 'rgba(241, 245, 249, 0.68)',
+            inkPrimary: '#0F172A',
+            inkSecondary: '#475569',
+            inkMuted: '#64748B',
+            amberJurassic: '#D97706',
+            amberGold: '#B45309',
+            alpineBlue: '#0284C7',
+            alpineEmerald: '#059669',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #DCE8F2;
+      color: #0F172A;
+      overflow: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    html.dark body {
+      background-color: #070B14;
+      color: #F1F5F9;
+    }
+
+    /* Sunlit Daylight Alpine Sky & Glacial Atmospheric Backdrop */
+    .daylight-alpine-bg {
+      background:
+        radial-gradient(circle at 78% 14%, rgba(255, 251, 235, 0.95) 0%, rgba(254, 243, 199, 0.45) 18%, transparent 48%),
+        linear-gradient(180deg, #B9D6EC 0%, #DCEBF7 38%, #EEF5FA 72%, #E2ECF4 100%);
+    }
+
+    html.dark .daylight-alpine-bg {
+      background:
+        radial-gradient(circle at 78% 14%, rgba(56, 189, 248, 0.16) 0%, rgba(245, 158, 11, 0.08) 24%, transparent 52%),
+        linear-gradient(180deg, #060913 0%, #0B1324 45%, #0F172A 100%);
+    }
+
+    /* macOS Sequoia Vibrancy Frosted Glass */
+    .mac-vibrancy-sidebar {
+      background: rgba(246, 249, 252, 0.66);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+    }
+    html.dark .mac-vibrancy-sidebar {
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    .mac-vibrancy-panel {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(24px) saturate(175%);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+    }
+    html.dark .mac-vibrancy-panel {
+      background: rgba(15, 23, 42, 0.78);
+    }
+
+    .mac-card {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 8px 24px -4px rgba(15, 23, 42, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    html.dark .mac-card {
+      background: rgba(30, 41, 59, 0.68);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.3),
+        0 10px 28px -4px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .mac-card:hover {
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.06),
+        0 16px 32px -6px rgba(2, 132, 199, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    html.dark .mac-card:hover {
+      background: rgba(30, 41, 59, 0.88);
+      box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.4),
+        0 16px 34px -6px rgba(56, 189, 248, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Sculpted Aster Logo Glow & Rotation */
+    .aster-logo-wrap {
+      transition: transform 0.45s cubic-bezier(0.22, 1.35, 0.36, 1), filter 0.35s ease;
+      filter: drop-shadow(0 0 10px rgba(217, 119, 6, 0.38)) drop-shadow(0 0 18px rgba(2, 132, 199, 0.25));
+    }
+    html.dark .aster-logo-wrap {
+      filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.55)) drop-shadow(0 0 26px rgba(56, 189, 248, 0.4));
+    }
+    .aster-logo-wrap:hover {
+      transform: scale(1.08) rotate(18deg);
+      filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.72)) drop-shadow(0 0 28px rgba(56, 189, 248, 0.55));
+    }
+    @keyframes asterPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.04) rotate(6deg); }
+    }
+    .aster-core-spin {
+      transform-origin: center;
+      animation: asterPulse 6s ease-in-out infinite;
+    }
+
+    /* macOS Clean Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.16);
+      border-radius: 9999px;
+    }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: rgba(248, 250, 252, 0.18);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(15, 23, 42, 0.3);
+    }
+
+    /* Editorial & Tactical Typography inside AI Responses */
+    .ibex-prose {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      font-size: 0.96rem;
+      line-height: 1.72;
+      color: #1E293B;
+    }
+    html.dark .ibex-prose {
+      color: #E2E8F0;
+    }
+    .ibex-prose p {
+      margin-bottom: 0.95rem;
+    }
+    .ibex-prose p:last-child {
+      margin-bottom: 0;
+    }
+    .ibex-prose h1, .ibex-prose h2, .ibex-prose h3 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+      margin-top: 1.35rem;
+      margin-bottom: 0.55rem;
+      line-height: 1.2;
+    }
+    html.dark .ibex-prose h1,
+    html.dark .ibex-prose h2,
+    html.dark .ibex-prose h3 {
+      color: #F8FAFC;
+    }
+    .ibex-prose h1 { font-size: 1.95rem; }
+    .ibex-prose h2 { font-size: 1.55rem; }
+    .ibex-prose h3 { font-size: 1.3rem; }
+    .ibex-prose ul, .ibex-prose ol {
+      margin: 0.75rem 0 1rem 1.35rem;
+    }
+    .ibex-prose ul { list-style-type: disc; }
+    .ibex-prose ol { list-style-type: decimal; }
+    .ibex-prose li { margin-bottom: 0.35rem; }
+    .ibex-prose blockquote {
+      border-left: 3px solid #D97706;
+      background: rgba(254, 243, 199, 0.45);
+      padding: 0.65rem 1rem;
+      border-radius: 0 0.65rem 0.65rem 0;
+      margin: 1rem 0;
+      font-style: italic;
+      color: #475569;
+    }
+    html.dark .ibex-prose blockquote {
+      background: rgba(217, 119, 6, 0.14);
+      color: #CBD5E1;
+    }
+    .ibex-prose code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      background: rgba(2, 132, 199, 0.09);
+      color: #0369A1;
+      padding: 0.16rem 0.44rem;
+      border-radius: 0.4rem;
+      border: 1px solid rgba(2, 132, 199, 0.18);
+    }
+    html.dark .ibex-prose code:not(pre code) {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7DD3FC;
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+    /* Crisp macOS Xcode-Dark Code Card */
+    .ibex-prose pre {
+      position: relative;
+      background: #090D16;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 0.95rem;
+      padding: 2.65rem 1.15rem 1.15rem 1.15rem;
+      margin: 1.15rem 0;
+      overflow-x: auto;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.35);
+    }
+    .ibex-prose pre code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      line-height: 1.62;
+      color: #F1F5F9;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Fullscreen Sandbox Override */
+    .sandbox-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 60 !important;
+      border: none !important;
+    }
+  </style>
+</head>
+<body class="daylight-alpine-bg h-screen w-screen flex overflow-hidden selection:bg-sky-500/20 selection:text-inkPrimary dark:selection:text-white p-0">
+
+  <!-- Animated Alpine Mountain Herd, Sunbeams/Moonlight & Cold Wind Canvas -->
+  <canvas id="voyager-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+  <!-- FULL-SCREEN macOS WINDOW SHELL -->
+  <div class="relative z-10 flex-1 flex h-full w-full overflow-hidden">
+
+    <!-- LEFT macOS VIBRANCY SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 mac-vibrancy-sidebar border-r border-slate-900/10 dark:border-slate-700/50 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+      
+      <!-- Top Window Traffic Lights & Brand Crest -->
+      <div class="p-4 space-y-3.5">
+        <!-- macOS Traffic Lights + Theme Toggle Pill -->
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2 group" title="IBEX AI — macOS Workspace">
+            <span class="w-3 h-3 rounded-full bg-[#FF5F56] border border-[#E0443E] shadow-inner"></span>
+            <span class="w-3 h-3 rounded-full bg-[#FFBD2E] border border-[#DEA123] shadow-inner"></span>
+            <span class="w-3 h-3 rounded-full bg-[#27C93F] border border-[#1AAB29] shadow-inner"></span>
+          </div>
+          <button type="button" onclick="toggleTheme()" id="theme-toggle-btn" class="text-[10px] font-mono uppercase tracking-wider text-inkSecondary dark:text-slate-300 bg-white/75 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 px-2.5 py-1 rounded-full border border-slate-900/10 dark:border-slate-600/60 flex items-center gap-1.5 transition-all shadow-sm">
+            <span id="theme-icon">&#9790;</span>
+            <span id="theme-label">DARK MODE</span>
+          </button>
+        </div>
+
+        <!-- Glowing Sculpted Aster Logo + IBEX AI -->
+        <div class="flex items-center justify-between pt-1">
+          <div class="flex items-center gap-3 group cursor-pointer" onclick="startNewSession()" title="IBEX AI">
+            <div class="aster-logo-wrap relative w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 dark:from-slate-800 dark:via-slate-900 dark:to-black border border-amber-400/40 shadow-md flex items-center justify-center">
+              <!-- Custom 6-Pointed Sculpted Asterisk / Starburst with Glowing Core -->
+              <svg class="w-9 h-9 aster-core-spin" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="IBEX AI Aster Logo">
+                <defs>
+                  <linearGradient id="asterBladeGrad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FDE68A"/>
+                    <stop offset="45%" stop-color="#F59E0B"/>
+                    <stop offset="100%" stop-color="#38BDF8"/>
+                  </linearGradient>
+                  <radialGradient id="asterCoreGlow" cx="32" cy="32" r="14" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#FFFFFF"/>
+                    <stop offset="55%" stop-color="#FBBF24" stop-opacity="0.75"/>
+                    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="32" cy="32" r="13" fill="url(#asterCoreGlow)"/>
+                <!-- Tapered Diamond-Cut 6-Ray Asterisk -->
+                <path d="M32 6 L35.2 26.5 L54.5 19 L38.2 32 L54.5 45 L35.2 37.5 L32 58 L28.8 37.5 L9.5 45 L25.8 32 L9.5 19 L28.8 26.5 Z" fill="url(#asterBladeGrad)" stroke="#FEF3C7" stroke-width="0.7" stroke-linejoin="round"/>
+                <circle cx="32" cy="32" r="3.2" fill="#FFFFFF"/>
+              </svg>
+            </div>
+
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-serif text-2xl tracking-tight text-inkPrimary dark:text-white leading-none">IBEX</span>
+                <span class="font-serif italic text-2xl text-amberGold dark:text-amber-400 leading-none">AI</span>
+              </div>
+              <span class="block text-[10px] font-mono uppercase tracking-[0.16em] text-alpineBlue dark:text-sky-400 font-semibold mt-1">
+                NEURAL WORKSPACE
+              </span>
+            </div>
+          </div>
+
+          <!-- Close button on Mobile -->
+          <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-inkSecondary dark:text-slate-300 hover:text-inkPrimary dark:hover:text-white hover:bg-white/70 dark:hover:bg-slate-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- New Session Button -->
+        <button type="button" onclick="startNewSession()" class="w-full py-2.5 px-3.5 rounded-xl bg-white/85 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-900/10 dark:border-slate-700 hover:border-sky-500/40 text-inkPrimary dark:text-slate-100 font-sans text-sm font-medium flex items-center justify-between transition-all shadow-sm group">
+          <span class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-md bg-sky-500/15 text-alpineBlue dark:text-sky-400 flex items-center justify-center font-mono text-xs font-bold group-hover:bg-alpineBlue group-hover:text-white transition-colors">+</span>
+            <span>New Session</span>
+          </span>
+          <span class="text-[10px] font-mono text-inkMuted dark:text-slate-400 bg-slate-100 dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">ESC</span>
+        </button>
+
+        <!-- Persona & Subsystem Grid: Tutor, Coder, Chatter, Researcher, Image -->
+        <div class="space-y-1.5 pt-0.5">
+          <div class="px-1 text-[10px] font-mono uppercase tracking-widest text-inkMuted dark:text-slate-400 font-semibold">
+            AI PERSONA &amp; MODE
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="persona-chatter" onclick="setPersona('chatter')" class="py-1.5 px-2.5 rounded-xl text-xs font-sans font-semibold transition-all bg-white dark:bg-slate-800 text-inkPrimary dark:text-white border border-sky-500/40 shadow-sm text-left flex items-center gap-1.5">
+              <span>&#9672;</span><span>Chatter</span>
+            </button>
+            <button type="button" id="persona-tutor" onclick="setPersona('tutor')" class="py-1.5 px-2.5 rounded-xl text-xs font-sans font-medium transition-all bg-white/50 dark:bg-slate-800/40 text-inkSecondary dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 border border-transparent text-left flex items-center gap-1.5">
+              <span>&#9733;</span><span>Tutor</span>
+            </button>
+            <button type="button" id="persona-coder" onclick="setPersona('coder')" class="py-1.5 px-2.5 rounded-xl text-xs font-sans font-medium transition-all bg-white/50 dark:bg-slate-800/40 text-inkSecondary dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 border border-transparent text-left flex items-center gap-1.5">
+              <span>&lt;/&gt;</span><span>Coder</span>
+            </button>
+            <button type="button" id="persona-researcher" onclick="setPersona('researcher')" class="py-1.5 px-2.5 rounded-xl text-xs font-sans font-medium transition-all bg-white/50 dark:bg-slate-800/40 text-inkSecondary dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 border border-transparent text-left flex items-center gap-1.5">
+              <span>&#9678;</span><span>Researcher</span>
+            </button>
+          </div>
+          <button type="button" id="persona-image" onclick="setPersona('image')" class="w-full py-1.5 px-2.5 rounded-xl text-xs font-sans font-medium transition-all bg-white/50 dark:bg-slate-800/40 text-inkSecondary dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 border border-transparent flex items-center justify-center gap-1.5">
+            <span>&#10022;</span><span>Image Studio (Text-to-Image)</span>
+          </button>
+        </div>
+
+        <!-- Neural Core Selector -->
+        <div class="space-y-1">
+          <label for="model-select" class="block px-1 text-[10px] font-mono uppercase tracking-widest text-inkMuted dark:text-slate-400 font-semibold">
+            INTELLIGENCE ENGINE
+          </label>
+          <div class="relative">
+            <select id="model-select" class="w-full appearance-none bg-white/85 dark:bg-slate-800/85 hover:bg-white dark:hover:bg-slate-800 text-inkPrimary dark:text-slate-100 text-xs font-medium border border-slate-900/10 dark:border-slate-700 focus:border-alpineBlue rounded-xl px-3 py-2 pr-8 outline-none cursor-pointer transition-colors shadow-sm">
+              <option value="gpt-4o-mini">GPT-4o Mini &bull; Fast &amp; Balanced</option>
+              <option value="claude-sonnet-4">Claude Sonnet 4 &bull; Editorial &amp; Code</option>
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash &bull; Rapid Synthesis</option>
+              <option value="deepseek-chat">DeepSeek V3 &bull; Deep Logic</option>
+            </select>
+            <svg class="w-3.5 h-3.5 text-inkMuted dark:text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle: Recent Workspace Sessions -->
+      <div class="flex-1 overflow-y-auto px-4 py-1.5 space-y-1.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[10px] font-mono uppercase tracking-widest text-inkMuted dark:text-slate-400 font-semibold">RECENT SESSIONS</span>
+          <button type="button" onclick="clearAllHistory()" class="text-[10px] font-mono text-inkMuted dark:text-slate-400 hover:text-red-500 transition-colors">CLEAR</button>
+        </div>
+        <div id="session-list" class="space-y-1">
+          <div class="px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-900/10 dark:border-slate-700 text-xs text-inkPrimary dark:text-slate-200 font-medium truncate shadow-sm">
+            Active IBEX Session
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom System Telemetry Footer -->
+      <div class="p-3.5 border-t border-slate-900/10 dark:border-slate-700/60 bg-white/45 dark:bg-slate-900/50 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-mono">
+          <span class="flex items-center gap-2 text-alpineEmerald dark:text-emerald-400 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-alpineEmerald dark:bg-emerald-400 animate-pulse"></span>
+            KEYLESS READY
+          </span>
+          <span class="text-inkMuted dark:text-slate-400">IBEX AI 9.5</span>
+        </div>
+        <p class="text-[11px] font-sans text-inkSecondary dark:text-slate-400 leading-relaxed">
+          Tutor, Coder, Chatter &amp; Researcher modes with zero API keys required.
+        </p>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN WORKSPACE -->
+    <div class="flex-1 flex flex-col h-full min-w-0 relative bg-white/45 dark:bg-slate-950/55 backdrop-blur-md">
+
+      <!-- macOS Unified Toolbar Header -->
+      <header class="h-14 shrink-0 border-b border-slate-900/10 dark:border-slate-800 bg-white/65 dark:bg-slate-900/70 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between z-20">
+        <div class="flex items-center gap-3">
+          <!-- Mobile Sidebar Trigger -->
+          <button type="button" onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-900/10 dark:border-slate-700 text-inkPrimary dark:text-white shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+
+          <div class="flex items-center gap-2 text-xs font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amberGold dark:text-amber-400 font-semibold border border-amber-500/30 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              IBEX AI
+            </span>
+            <span id="header-mode-pill" class="px-2.5 py-1 rounded-lg bg-sky-500/12 text-alpineBlue dark:text-sky-400 font-semibold border border-sky-500/25">
+              PERSONA: CHATTER
+            </span>
+          </div>
+        </div>
+
+        <!-- Toolbar Action Buttons -->
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-xl bg-white/85 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 border border-slate-900/10 dark:border-slate-700 text-xs font-medium text-inkPrimary dark:text-slate-200 shadow-sm flex items-center gap-1.5 transition-all" title="Switch Light / Dark Mode">
+            <span id="toolbar-theme-icon">&#9790;</span>
+            <span class="hidden md:inline" id="toolbar-theme-text">Dark</span>
+          </button>
+          <button type="button" onclick="toggleArtifactDrawer()" id="artifact-toggle-btn" class="px-3 py-1.5 rounded-xl bg-white/85 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 border border-slate-900/10 dark:border-slate-700 text-xs font-medium text-inkPrimary dark:text-slate-200 shadow-sm flex items-center gap-1.5 transition-all">
+            <span class="w-2 h-2 rounded-full bg-alpineBlue dark:bg-sky-400"></span>
+            <span>Live Preview</span>
+          </button>
+          <button type="button" onclick="exportTranscript()" class="hidden sm:flex px-3 py-1.5 rounded-xl bg-white/85 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 border border-slate-900/10 dark:border-slate-700 text-xs font-medium text-inkSecondary dark:text-slate-300 hover:text-inkPrimary dark:hover:text-white shadow-sm transition-all">
+            Export .MD
+          </button>
+          <button type="button" onclick="startNewSession()" class="px-3 py-1.5 rounded-xl bg-white/85 dark:bg-slate-800/90 hover:bg-white dark:hover:bg-slate-700 border border-slate-900/10 dark:border-slate-700 text-xs font-medium text-inkSecondary dark:text-slate-300 hover:text-inkPrimary dark:hover:text-white shadow-sm transition-all">
+            Reset
+          </button>
+        </div>
+      </header>
+
+      <!-- SPLIT CONTENT AREA: Chat Viewport + Live HTML/Code Preview Drawer -->
+      <div class="flex-1 flex min-h-0 overflow-hidden">
+
+        <!-- CENTER EDITORIAL STREAM -->
+        <div class="flex-1 flex flex-col min-w-0 h-full">
+          <main id="scroll-viewport" class="flex-1 overflow-y-auto px-4 sm:px-8 pt-6 pb-8 scroll-smooth">
+            <div class="max-w-3xl mx-auto">
+
+              <!-- HERO WELCOME STATE (Glowing Aster Logo + IBEX AI + 4 Persona Cards) -->
+              <section id="welcome-view" class="py-4 sm:py-6 space-y-6 animate-fade-up">
+                <div class="text-center space-y-3.5">
+                  <!-- Sculpted Glowing Aster Logo -->
+                  <div class="aster-logo-wrap mx-auto w-24 h-24 rounded-[26px] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border border-amber-400/50 flex items-center justify-center shadow-2xl">
+                    <svg class="w-16 h-16 aster-core-spin" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="IBEX AI Aster Logo">
+                      <defs>
+                        <linearGradient id="heroAsterGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#FEF3C7"/>
+                          <stop offset="45%" stop-color="#F59E0B"/>
+                          <stop offset="100%" stop-color="#38BDF8"/>
+                        </linearGradient>
+                        <radialGradient id="heroAsterGlow" cx="32" cy="32" r="18" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#FFFFFF"/>
+                          <stop offset="50%" stop-color="#FBBF24" stop-opacity="0.8"/>
+                          <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                        </radialGradient>
+                      </defs>
+                      <circle cx="32" cy="32" r="17" fill="url(#heroAsterGlow)"/>
+                      <path d="M32 4 L35.8 26 L56 18 L39 32 L56 46 L35.8 38 L32 60 L28.2 38 L8 46 L25 32 L8 18 L28.2 26 Z" fill="url(#heroAsterGrad)" stroke="#FFFBEB" stroke-width="0.8" stroke-linejoin="round"/>
+                      <circle cx="32" cy="32" r="3.6" fill="#FFFFFF"/>
+                    </svg>
+                  </div>
+
+                  <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/85 dark:bg-slate-800/85 border border-slate-900/10 dark:border-slate-700 text-[11px] font-mono text-inkSecondary dark:text-slate-300 shadow-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span>IBEX AI &bull; TUTOR &bull; CODER &bull; CHATTER &bull; RESEARCHER</span>
+                  </div>
+
+                  <h1 class="font-serif text-4xl sm:text-6xl text-inkPrimary dark:text-white tracking-tight leading-[1.06]">
+                    Welcome to <span class="italic text-amberGold dark:text-amber-400">IBEX AI</span>
+                  </h1>
+
+                  <p class="font-sans text-sm sm:text-base text-inkSecondary dark:text-slate-300 max-w-xl mx-auto leading-relaxed">
+                    Switch effortlessly between a patient <strong>Tutor</strong>, precision <strong>Coder</strong>, natural <strong>Chatter</strong>, deep <strong>Researcher</strong>, or <strong>Image Studio</strong>—completely free with zero API keys.
+                  </p>
+                </div>
+
+                <!-- 4-Card Persona Grid (Tutor, Coder, Chatter, Researcher) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <button type="button" onclick="launchPrompt('Teach me how recursion works step-by-step using a simple real-world analogy, then quiz me with one short practice question.', 'tutor')" class="mac-card group text-left p-4 rounded-2xl border border-white dark:border-slate-700/70 transition-all">
+                    <div class="flex items-center justify-between text-[11px] font-mono text-amberGold dark:text-amber-400 font-semibold mb-1.5">
+                      <span>&#9733; TUTOR MODE</span>
+                      <span class="opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">&rarr;</span>
+                    </div>
+                    <div class="font-serif text-xl text-inkPrimary dark:text-white mb-1">Interactive Tutor</div>
+                    <p class="text-xs text-inkSecondary dark:text-slate-300 leading-relaxed">
+                      Step-by-step lessons, intuitive analogies, and guided practice quizzes on any topic.
+                    </p>
+                  </button>
+
+                  <button type="button" onclick="launchPrompt('Build a complete, interactive single-file HTML5 neon particle wave visualizer with mouse repulsion controls.', 'coder')" class="mac-card group text-left p-4 rounded-2xl border border-white dark:border-slate-700/70 transition-all">
+                    <div class="flex items-center justify-between text-[11px] font-mono text-alpineBlue dark:text-sky-400 font-semibold mb-1.5">
+                      <span>&lt;/&gt; ONE-PROMPT BUILDER</span>
+                      <span class="opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">&rarr;</span>
+                    </div>
+                    <div class="font-serif text-xl text-inkPrimary dark:text-white mb-1">Full Project Coder</div>
+                    <p class="text-xs text-inkSecondary dark:text-slate-300 leading-relaxed">
+                      Generates complete multi-section apps from one prompt and launches live automatically.
+                    </p>
+                  </button>
+
+                  <button type="button" onclick="launchPrompt('Hey IBEX AI! Give me 3 creative weekend project ideas I can build in an afternoon.', 'chatter')" class="mac-card group text-left p-4 rounded-2xl border border-white dark:border-slate-700/70 transition-all">
+                    <div class="flex items-center justify-between text-[11px] font-mono text-alpineEmerald dark:text-emerald-400 font-semibold mb-1.5">
+                      <span>&#9672; CHATTER MODE</span>
+                      <span class="opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">&rarr;</span>
+                    </div>
+                    <div class="font-serif text-xl text-inkPrimary dark:text-white mb-1">Conversational Chatter</div>
+                    <p class="text-xs text-inkSecondary dark:text-slate-300 leading-relaxed">
+                      Witty, natural brainstorming, creative writing, and everyday assistant replies.
+                    </p>
+                  </button>
+
+                  <button type="button" onclick="launchPrompt('Provide a structured research brief on solid-state batteries: key breakthroughs, current bottlenecks, and commercial outlook.', 'researcher')" class="mac-card group text-left p-4 rounded-2xl border border-white dark:border-slate-700/70 transition-all">
+                    <div class="flex items-center justify-between text-[11px] font-mono text-purple-600 dark:text-purple-400 font-semibold mb-1.5">
+                      <span>&#9678; RESEARCHER MODE</span>
+                      <span class="opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">&rarr;</span>
+                    </div>
+                    <div class="font-serif text-xl text-inkPrimary dark:text-white mb-1">Deep Researcher</div>
+                    <p class="text-xs text-inkSecondary dark:text-slate-300 leading-relaxed">
+                      Rigorous multi-angle analysis, comparative frameworks, and executive summaries.
+                    </p>
+                  </button>
+                </div>
+              </section>
+
+              <!-- ACTIVE CONVERSATION STREAM -->
+              <section id="message-list" class="space-y-6 hidden"></section>
+
+            </div>
+          </main>
+
+          <!-- DOCKED macOS FROSTED COMMAND COMPOSER -->
+          <div class="shrink-0 bg-gradient-to-t from-white/80 via-white/55 dark:from-slate-950/90 dark:via-slate-950/65 to-transparent pt-3 pb-4 px-4 sm:px-8 z-20">
+            <div class="max-w-3xl mx-auto">
+              <form id="composer-form" class="mac-vibrancy-panel border border-slate-900/12 dark:border-slate-700/80 focus-within:border-alpineBlue/60 rounded-2xl p-2.5 shadow-[0_10px_30px_-6px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_30px_-6px_rgba(0,0,0,0.6)] transition-all">
+                
+                <textarea
+                  id="prompt-textarea"
+                  rows="1"
+                  placeholder="Ask IBEX AI (Chatter, Tutor, Coder, Researcher) or type /image..."
+                  class="w-full bg-transparent text-inkPrimary dark:text-slate-100 placeholder-inkMuted/75 dark:placeholder-slate-400 font-sans text-sm sm:text-[15px] px-2.5 py-1.5 max-h-44 resize-none outline-none leading-relaxed"
+                  required
+                ></textarea>
+
+                <!-- Composer Bottom Persona & Mode Pills -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 mt-1 border-t border-slate-900/8 dark:border-slate-800 px-1">
+                  <div class="flex flex-wrap items-center gap-1">
+                    <button type="button" id="pill-chatter" onclick="setPersona('chatter')" class="px-2 py-1 rounded-lg text-[11px] font-sans font-semibold transition-all bg-sky-500/15 text-alpineBlue dark:text-sky-400 border border-sky-500/25">
+                      Chatter
+                    </button>
+                    <button type="button" id="pill-tutor" onclick="setPersona('tutor')" class="px-2 py-1 rounded-lg text-[11px] font-sans font-medium transition-all text-inkSecondary dark:text-slate-400 hover:text-inkPrimary dark:hover:text-white border border-transparent">
+                      Tutor
+                    </button>
+                    <button type="button" id="pill-coder" onclick="setPersona('coder')" class="px-2 py-1 rounded-lg text-[11px] font-sans font-medium transition-all text-inkSecondary dark:text-slate-400 hover:text-inkPrimary dark:hover:text-white border border-transparent">
+                      Coder
+                    </button>
+                    <button type="button" id="pill-researcher" onclick="setPersona('researcher')" class="px-2 py-1 rounded-lg text-[11px] font-sans font-medium transition-all text-inkSecondary dark:text-slate-400 hover:text-inkPrimary dark:hover:text-white border border-transparent">
+                      Researcher
+                    </button>
+                    <button type="button" id="pill-image" onclick="setPersona('image')" class="px-2 py-1 rounded-lg text-[11px] font-sans font-medium transition-all text-inkSecondary dark:text-slate-400 hover:text-inkPrimary dark:hover:text-white border border-transparent">
+                      &#10022; Image
+                    </button>
+                  </div>
+
+                  <div class="flex items-center gap-2 ml-auto">
+                    <span class="hidden md:inline text-[10px] font-mono text-inkMuted dark:text-slate-400">
+                      SHIFT + ENTER for newline
+                    </span>
+                    <button
+                      type="submit"
+                      id="send-button"
+                      class="px-4 py-1.5 rounded-xl bg-gradient-to-b from-sky-500 to-alpineBlue hover:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed text-white font-sans font-semibold text-xs tracking-wide flex items-center gap-1.5 transition-all shadow-sm"
+                    >
+                      <span>Send</span>
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 12h14M13 6l6 6-6 6"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT LIVE CODE PREVIEW DRAWER -->
+        <aside id="artifact-drawer" class="hidden w-full md:w-[52%] lg:w-[54%] border-l border-slate-900/10 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl flex-col h-full z-20 transition-all">
+          <div class="h-11 px-4 border-b border-slate-900/10 dark:border-slate-800 bg-slate-100/90 dark:bg-slate-900 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-alpineEmerald animate-pulse"></span>
+              <span class="text-xs font-mono font-semibold text-inkPrimary dark:text-slate-200">LIVE PROJECT BUILD</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="downloadProjectHtml()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[11px] font-mono font-semibold text-alpineEmerald dark:text-emerald-400">
+                &darr; Download .HTML
+              </button>
+              <button type="button" onclick="toggleSandboxFullscreen()" id="sandbox-fs-btn" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-900/10 dark:border-slate-700 text-[11px] font-mono text-inkPrimary dark:text-slate-200">
+                Full Screen
+              </button>
+              <button type="button" onclick="refreshSandbox()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-900/10 dark:border-slate-700 text-[11px] font-mono text-inkSecondary dark:text-slate-300">
+                Reload
+              </button>
+              <button type="button" onclick="toggleArtifactDrawer(false)" class="p-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 text-inkSecondary dark:text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <iframe id="sandbox-frame" sandbox="allow-scripts allow-modals allow-forms" class="flex-1 w-full bg-white border-0" title="Live Code Sandbox"></iframe>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING macOS HUD TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-6 right-6 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-900/10 dark:border-slate-700 text-xs font-sans font-medium text-inkPrimary dark:text-slate-100 shadow-xl">
+    <span class="w-2 h-2 rounded-full bg-alpineBlue dark:bg-sky-400"></span>
+    <span id="toast-msg">Status updated</span>
+  </div>
+
+  <script>
+    // Persona System Prompts & Metadata
+    const PERSONA_CONFIG = {
+      chatter: {
+        label: 'CHATTER',
+        placeholder: 'Chat naturally with IBEX AI, brainstorm ideas, or ask anything...',
+        systemPrompt: 'You are IBEX AI in Chatter mode: warm, articulate, insightful, and conversational. Give clear, engaging, and helpful responses.'
+      },
+      tutor: {
+        label: 'TUTOR',
+        placeholder: 'Ask Tutor mode to explain any concept step-by-step or quiz you...',
+        systemPrompt: 'You are IBEX AI in Tutor mode: a patient, encouraging master educator. Break complex concepts down into clear numbered steps, use intuitive real-world analogies, check for understanding, and offer a brief follow-up practice question when helpful.'
+      },
+      coder: {
+        label: 'CODER',
+        placeholder: 'Describe an entire website, game, or app to build completely from one prompt...',
+        systemPrompt: 'You are IBEX AI in Full-Project Coder mode: an elite principal full-stack engineer. When asked to build ANY project, website, game, or web app from one prompt, ALWAYS output ONE complete, self-contained, runnable ```html code block containing the entire HTML5, CSS (Tailwind CDN or rich custom CSS), and interactive JavaScript. Never use placeholders, TODOs, or truncated snippets—build every layout section, interactive control, sample data, and responsive styling completely so it renders immediately in Live Preview.'
+      },
+      researcher: {
+        label: 'RESEARCHER',
+        placeholder: 'Enter a topic for Researcher mode to analyze in depth...',
+        systemPrompt: 'You are IBEX AI in Researcher mode: a rigorous analytical researcher. Structure answers with an Executive Summary, Key Findings, Comparative Trade-offs/Perspectives, and Actionable Takeaways using clear Markdown headings and bullet points.'
+      },
+      image: {
+        label: 'IMAGE STUDIO',
+        placeholder: 'Describe the image or artwork you want IBEX AI to generate...',
+        systemPrompt: ''
+      }
+    };
+
+    // Core State
+    let activePersona = 'chatter';
+    let isDarkMode = false;
+    let chatHistory = [];
+    let isBusy = false;
+    let sessionCount = 1;
+    let lastPreviewCode = `<!DOCTYPE html><html><body style="font-family:-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#0f172a;color:#e2e8f0;"><div style="text-align:center;padding:24px;"><h2>IBEX AI Live Sandbox</h2><p style="color:#94a3b8;font-size:14px;">Switch to <b>Coder</b> mode and request HTML/JS code, then click <b>Run Preview</b>.</p></div></body></html>`;
+
+    // DOM References
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+    const welcomeView = document.getElementById('welcome-view');
+    const messageList = document.getElementById('message-list');
+    const scrollViewport = document.getElementById('scroll-viewport');
+    const composerForm = document.getElementById('composer-form');
+    const promptTextarea = document.getElementById('prompt-textarea');
+    const sendButton = document.getElementById('send-button');
+    const modelSelect = document.getElementById('model-select');
+    const sessionList = document.getElementById('session-list');
+    const headerModePill = document.getElementById('header-mode-pill');
+    const artifactDrawer = document.getElementById('artifact-drawer');
+    const sandboxFrame = document.getElementById('sandbox-frame');
+
+    // Initialize Sandbox Frame
+    sandboxFrame.srcdoc = lastPreviewCode;
+
+    // Configure Markdown Parser
+    marked.setOptions({
+      breaks: true,
+      gfm: true
+    });
+
+    // Dark / Light Mode Switcher
+    function toggleTheme(forceDark) {
+      isDarkMode = typeof forceDark === 'boolean' ? forceDark : !isDarkMode;
+      document.documentElement.classList.toggle('dark', isDarkMode);
+
+      document.getElementById('theme-icon').innerHTML = isDarkMode ? '&#9728;' : '&#9790;';
+      document.getElementById('theme-label').textContent = isDarkMode ? 'LIGHT MODE' : 'DARK MODE';
+      document.getElementById('toolbar-theme-icon').innerHTML = isDarkMode ? '&#9728;' : '&#9790;';
+      document.getElementById('toolbar-theme-text').textContent = isDarkMode ? 'Light' : 'Dark';
+    }
+
+    // Responsive Sidebar Drawer Toggle
+    function toggleSidebar(open) {
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        sidebarBackdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        sidebarBackdrop.classList.add('hidden');
+      }
+    }
+
+    // Live Code Sandbox Drawer Toggle
+    function toggleArtifactDrawer(forceState) {
+      const shouldOpen = typeof forceState === 'boolean'
+        ? forceState
+        : artifactDrawer.classList.contains('hidden');
+      if (shouldOpen) {
+        artifactDrawer.classList.remove('hidden');
+        artifactDrawer.classList.add('flex');
+      } else {
+        artifactDrawer.classList.remove('sandbox-fullscreen');
+        document.getElementById('sandbox-fs-btn').textContent = 'Full Screen';
+        artifactDrawer.classList.add('hidden');
+        artifactDrawer.classList.remove('flex');
+      }
+    }
+
+    function toggleSandboxFullscreen() {
+      const isFs = artifactDrawer.classList.toggle('sandbox-fullscreen');
+      document.getElementById('sandbox-fs-btn').textContent = isFs ? 'Exit Full Screen' : 'Full Screen';
+    }
+
+    function downloadProjectHtml() {
+      const blob = new Blob([lastPreviewCode], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ibex-ai-project-${Date.now()}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      notify('Downloaded standalone index.html');
+    }
+
+    function runInSandbox(code) {
+      lastPreviewCode = code;
+      sandboxFrame.srcdoc = code;
+      toggleArtifactDrawer(true);
+      notify('Loaded code into Live Preview');
+    }
+
+    function refreshSandbox() {
+      sandboxFrame.srcdoc = lastPreviewCode;
+      notify('Sandbox refreshed');
+    }
+
+    // Export Markdown Transcript
+    function exportTranscript() {
+      if (chatHistory.length === 0) {
+        notify('Start a conversation first to export');
+        return;
+      }
+      const md = chatHistory.map(m => `### ${m.role.toUpperCase()}\n\n${m.content}`).join('\n\n---\n\n');
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ibex-ai-session-${Date.now()}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      notify('Exported conversation as Markdown');
+    }
+
+    // Toast Feedback Helper (Zero alert() calls)
+    function notify(text) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = text;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2500);
+    }
+
+    // Animated Alpine Background (Adapts automatically to Light & Dark Mode)
+    (function initAlpineCanvas() {
+      const canvas = document.getElementById('voyager-bg-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, time = 0;
+
+      const windParticles = Array.from({ length: 85 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        len: Math.random() * 22 + 8,
+        radius: Math.random() * 2.1 + 0.7,
+        speedX: Math.random() * 0.0042 + 0.002,
+        speedY: (Math.random() - 0.35) * 0.001,
+        alpha: Math.random() * 0.55 + 0.25,
+        isStreak: Math.random() > 0.42
+      }));
+
+      const windGusts = Array.from({ length: 6 }, (_, i) => ({
+        yBase: 0.16 + i * 0.13,
+        phase: Math.random() * Math.PI * 2,
+        amp: 14 + Math.random() * 16
+      }));
+
+      const herd = Array.from({ length: 7 }, (_, idx) => ({
+        progress: (idx / 7) + Math.random() * 0.05,
+        speed: 0.0004 + (idx % 3) * 0.00006,
+        scale: 0.65 + (idx % 3) * 0.16,
+        strideOffset: idx * 1.4,
+        yOffset: (idx % 2 === 0 ? -3 : 4)
+      }));
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function getRidgeY(normX) {
+        if (normX <= 0.84) {
+          const t = normX / 0.84;
+          const crag = Math.sin(t * 14) * 0.011 + Math.cos(t * 27) * 0.005;
+          return h * (0.93 - t * 0.58 + crag);
+        } else {
+          const t = (normX - 0.84) / 0.22;
+          return h * (0.35 + t * 0.60);
+        }
+      }
+
+      function drawClimbingIbex(x, y, scale, stridePhase, slopeAngle) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(slopeAngle);
+        ctx.scale(scale, scale);
+
+        const legSwing = Math.sin(stridePhase) * 5.5;
+        const bodyBob = Math.abs(Math.cos(stridePhase)) * -1.8;
+        ctx.translate(0, bodyBob);
+
+        ctx.fillStyle = isDarkMode ? '#020617' : '#1E293B';
+        ctx.strokeStyle = isDarkMode ? '#020617' : '#1E293B';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-9, -11);
+        ctx.lineTo(-11 - legSwing * 0.7, -2);
+        ctx.moveTo(-6, -11);
+        ctx.lineTo(-5 + legSwing * 0.7, -2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(7, -12);
+        ctx.lineTo(9 + legSwing * 0.8, -3);
+        ctx.moveTo(10, -12);
+        ctx.lineTo(7 - legSwing * 0.8, -3);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-11, -13);
+        ctx.lineTo(9, -15);
+        ctx.lineTo(14, -22);
+        ctx.lineTo(10, -23);
+        ctx.lineTo(4, -17);
+        ctx.lineTo(-10, -16);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(11, -22);
+        ctx.lineTo(18, -21);
+        ctx.lineTo(17, -18);
+        ctx.lineTo(12, -18);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = isDarkMode ? '#F59E0B' : '#92400E';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(12, -22);
+        ctx.bezierCurveTo(6, -33, -5, -33, -7, -25);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        time += 0.04;
+
+        // 1. Sun / Moon Atmospheric Glow
+        const sunX = w * 0.82;
+        const sunY = h * 0.14;
+        const sunGrad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.max(w, h) * 0.55);
+        if (isDarkMode) {
+          sunGrad.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+          sunGrad.addColorStop(0.35, 'rgba(245, 158, 11, 0.08)');
+          sunGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        } else {
+          sunGrad.addColorStop(0, 'rgba(255, 251, 235, 0.75)');
+          sunGrad.addColorStop(0.3, 'rgba(254, 243, 199, 0.25)');
+          sunGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        }
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Distant Peaks
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.70);
+        ctx.lineTo(w * 0.22, h * 0.46);
+        ctx.lineTo(w * 0.44, h * 0.62);
+        ctx.lineTo(w * 0.66, h * 0.40);
+        ctx.lineTo(w * 0.90, h * 0.55);
+        ctx.lineTo(w, h * 0.48);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        const farPeakGrad = ctx.createLinearGradient(0, h * 0.40, 0, h * 0.85);
+        if (isDarkMode) {
+          farPeakGrad.addColorStop(0, 'rgba(30, 41, 59, 0.65)');
+          farPeakGrad.addColorStop(1, 'rgba(15, 23, 42, 0.85)');
+        } else {
+          farPeakGrad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+          farPeakGrad.addColorStop(1, 'rgba(148, 184, 214, 0.55)');
+        }
+        ctx.fillStyle = farPeakGrad;
+        ctx.fill();
+
+        // 3. Cold Wind Streamlines
+        windGusts.forEach((gust) => {
+          ctx.beginPath();
+          const startY = h * gust.yBase;
+          for (let x = 0; x <= w; x += 28) {
+            const wave = Math.sin(x * 0.008 + time * 1.6 + gust.phase) * gust.amp;
+            const y = startY + wave - (x / w) * 35;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = isDarkMode ? 'rgba(148, 163, 184, 0.14)' : 'rgba(255, 255, 255, 0.42)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        });
+
+        // 4. Foreground Mountain Ridge
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let nx = 0; nx <= 1.02; nx += 0.02) {
+          ctx.lineTo(nx * w, getRidgeY(nx));
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        const ridgeGrad = ctx.createLinearGradient(0, h * 0.34, 0, h);
+        if (isDarkMode) {
+          ridgeGrad.addColorStop(0, 'rgba(51, 65, 85, 0.88)');
+          ridgeGrad.addColorStop(0.28, 'rgba(30, 41, 59, 0.92)');
+          ridgeGrad.addColorStop(1, 'rgba(15, 23, 42, 0.96)');
+        } else {
+          ridgeGrad.addColorStop(0, 'rgba(248, 250, 252, 0.92)');
+          ridgeGrad.addColorStop(0.28, 'rgba(148, 163, 184, 0.78)');
+          ridgeGrad.addColorStop(1, 'rgba(71, 85, 105, 0.88)');
+        }
+        ctx.fillStyle = ridgeGrad;
+        ctx.fill();
+
+        // Ridge Rim Highlight
+        ctx.beginPath();
+        for (let nx = 0; nx <= 1.02; nx += 0.02) {
+          const px = nx * w;
+          const py = getRidgeY(nx);
+          if (nx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = isDarkMode ? 'rgba(125, 211, 252, 0.35)' : 'rgba(255, 255, 255, 0.95)';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // 5. Climbing Ibex Herd
+        const slopeAngle = Math.atan2(getRidgeY(0.5) - getRidgeY(0.1), w * 0.4);
+        herd.forEach((member) => {
+          member.progress += member.speed;
+          if (member.progress > 0.82) member.progress = -0.04;
+          if (member.progress >= -0.02) {
+            const px = member.progress * w;
+            const py = getRidgeY(member.progress) + member.yOffset;
+            const stride = time * 2.4 + member.strideOffset;
+            drawClimbingIbex(px, py, member.scale, stride, slopeAngle);
+          }
+        });
+
+        // 6. Blowing Snow & Ice Streaks
+        windParticles.forEach((p) => {
+          p.x += p.speedX;
+          p.y += p.speedY + Math.sin(time + p.x * 8) * 0.0003;
+          if (p.x > 1.05) { p.x = -0.05; p.y = Math.random(); }
+          if (p.y < 0) p.y = 1;
+          if (p.y > 1) p.y = 0;
+
+          const px = p.x * w;
+          const py = p.y * h;
+          const particleAlpha = isDarkMode ? p.alpha * 0.55 : p.alpha;
+
+          if (p.isStreak) {
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px - p.len, py + p.len * 0.15);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${particleAlpha})`;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(px, py, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.95, particleAlpha + 0.25)})`;
+            ctx.fill();
+          }
+        });
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // Switch Active Persona (Chatter, Tutor, Coder, Researcher, Image)
+    function setPersona(persona) {
+      activePersona = persona;
+      const allPersonas = ['chatter', 'tutor', 'coder', 'researcher', 'image'];
+
+      allPersonas.forEach((p) => {
+        const isSelected = p === persona;
+        const sideBtn = document.getElementById(`persona-${p}`);
+        const pillBtn = document.getElementById(`pill-${p}`);
+
+        if (sideBtn) {
+          if (p === 'image') {
+            sideBtn.className = isSelected
+              ? 'w-full py-1.5 px-2.5 rounded-xl text-xs font-sans font-semibold transition-all bg-white dark:bg-slate-800 text-amberGold dark:text-amber-400 border border-amber-500/40 shadow-sm flex items-center justify-center gap-1.5'
+              : 'w-full py-1.5 px-2.5 rounded-xl text-xs font-sans font-medium transition-all bg-white/50 dark:bg-slate-800/40 text-inkSecondary dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 border border-transparent flex items-center justify-center gap-1.5';
+          } else {
+            sideBtn.className = isSelected
+              ? 'py-1.5 px-2.5 rounded-xl text-xs font-sans font-semibold transition-all bg-white dark:bg-slate-800 text-inkPrimary dark:text-white border border-sky-500/40 shadow-sm text-left flex items-center gap-1.5'
+              : 'py-1.5 px-2.5 rounded-xl text-xs font-sans font-medium transition-all bg-white/50 dark:bg-slate-800/40 text-inkSecondary dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 border border-transparent text-left flex items-center gap-1.5';
+          }
+        }
+
+        if (pillBtn) {
+          pillBtn.className = isSelected
+            ? 'px-2 py-1 rounded-lg text-[11px] font-sans font-semibold transition-all bg-sky-500/15 text-alpineBlue dark:text-sky-400 border border-sky-500/30'
+            : 'px-2 py-1 rounded-lg text-[11px] font-sans font-medium transition-all text-inkSecondary dark:text-slate-400 hover:text-inkPrimary dark:hover:text-white border border-transparent';
+        }
+      });
+
+      const cfg = PERSONA_CONFIG[persona] || PERSONA_CONFIG.chatter;
+      headerModePill.textContent = `PERSONA: ${cfg.label}`;
+      promptTextarea.placeholder = cfg.placeholder;
+    }
+
+    // Start a Clean New Conversation Session
+    function startNewSession() {
+      chatHistory = [];
+      messageList.innerHTML = '';
+      messageList.classList.add('hidden');
+      welcomeView.classList.remove('hidden');
+
+      sessionCount++;
+      const entry = document.createElement('div');
+      entry.className = 'px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-900/10 dark:border-slate-700 text-xs text-inkPrimary dark:text-slate-200 font-medium truncate shadow-sm';
+      entry.textContent = `IBEX Session #0${sessionCount}`;
+      sessionList.prepend(entry);
+
+      toggleSidebar(false);
+      promptTextarea.focus();
+    }
+
+    // Purge Session Logs
+    function clearAllHistory() {
+      sessionList.innerHTML = `
+        <div class="px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-900/10 dark:border-slate-700 text-xs text-inkPrimary dark:text-slate-200 font-medium truncate shadow-sm">
+          Active IBEX Session
+        </div>
+      `;
+      sessionCount = 1;
+      startNewSession();
+      notify('Session logs cleared');
+    }
+
+    // Launch Prompt from Quick Starter Cards
+    function launchPrompt(promptText, persona = 'chatter') {
+      setPersona(persona);
+      promptTextarea.value = promptText;
+      submitTransmission();
+    }
+
+    // Escape HTML Entities Safely
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Auto-Expand Textarea & Submit on Enter
+    promptTextarea.addEventListener('input', () => {
+      promptTextarea.style.height = 'auto';
+      promptTextarea.style.height = Math.min(promptTextarea.scrollHeight, 176) + 'px';
+    });
+
+    promptTextarea.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!isBusy) submitTransmission();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        startNewSession();
+      }
+    });
+
+    composerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!isBusy) submitTransmission();
+    });
+
+    // Attach Copy & Live Run Toolbars to All Generated Code Blocks
+    function attachCodeToolbars(container) {
+      container.querySelectorAll('pre').forEach((pre) => {
+        if (pre.querySelector('.ibex-code-bar')) return;
+
+        const bar = document.createElement('div');
+        bar.className = 'ibex-code-bar absolute top-0 inset-x-0 h-9 px-3.5 bg-slate-800/95 border-b border-slate-700/80 flex items-center justify-between text-[11px] font-mono text-slate-300 rounded-t-xl';
+
+        const codeNode = pre.querySelector('code');
+        const langMatch = codeNode ? Array.from(codeNode.classList).find(cls => cls.startsWith('language-')) : '';
+        const language = langMatch ? langMatch.replace('language-', '').toUpperCase() : 'CODE';
+
+        const langTag = document.createElement('span');
+        langTag.className = 'flex items-center gap-2';
+        langTag.innerHTML = `<span class="flex gap-1"><i class="w-2 h-2 rounded-full bg-rose-400 inline-block"></i><i class="w-2 h-2 rounded-full bg-amber-400 inline-block"></i><i class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></i></span><span class="ml-1 text-slate-300">${language}</span>`;
+
+        const btnGroup = document.createElement('div');
+        btnGroup.className = 'flex items-center gap-1.5';
+
+        if (language === 'HTML' || language === 'XML' || language === 'SVG') {
+          const runBtn = document.createElement('button');
+          runBtn.type = 'button';
+          runBtn.className = 'px-2.5 py-0.5 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 transition-colors cursor-pointer';
+          runBtn.textContent = '▶ Run Preview';
+          runBtn.onclick = () => {
+            const rawCode = codeNode ? codeNode.innerText : pre.innerText;
+            runInSandbox(rawCode);
+          };
+          btnGroup.appendChild(runBtn);
+        }
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'px-2.5 py-0.5 rounded-md bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 transition-colors cursor-pointer';
+        copyBtn.textContent = 'Copy';
+        copyBtn.onclick = () => {
+          const rawCode = codeNode ? codeNode.innerText : pre.innerText;
+          const helper = document.createElement('textarea');
+          helper.value = rawCode;
+          document.body.appendChild(helper);
+          helper.select();
+          document.execCommand('copy');
+          document.body.removeChild(helper);
+
+          copyBtn.textContent = 'Copied ✓';
+          notify('Code copied to clipboard');
+          setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+        };
+
+        btnGroup.appendChild(copyBtn);
+        bar.appendChild(langTag);
+        bar.appendChild(btnGroup);
+        pre.appendChild(bar);
+      });
+    }
+
+    // Render Message Row with Sculpted Aster Avatar
+    function createMessageRow(sender, html) {
+      welcomeView.classList.add('hidden');
+      messageList.classList.remove('hidden');
+
+      const row = document.createElement('div');
+      row.className = 'animate-fade-up ' + (sender === 'user' ? 'flex justify-end' : 'flex items-start gap-3.5');
+
+      if (sender === 'user') {
+        row.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm px-4 py-3 bg-gradient-to-b from-sky-500 to-alpineBlue text-white font-sans text-sm sm:text-[15px] leading-relaxed shadow-md">
+            ${html}
+          </div>
+        `;
+      } else {
+        const personaLabel = (PERSONA_CONFIG[activePersona] || PERSONA_CONFIG.chatter).label;
+        const avatar = document.createElement('div');
+        avatar.className = 'shrink-0 w-9 h-9 rounded-xl bg-slate-900 border border-amber-400/40 flex items-center justify-center mt-0.5 shadow-md';
+        avatar.innerHTML = `
+          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
+            <path d="M32 6 L35.5 26.5 L54 19 L38 32 L54 45 L35.5 37.5 L32 58 L28.5 37.5 L10 45 L26 32 L10 19 L28.5 26.5 Z" fill="#F59E0B"/>
+            <circle cx="32" cy="32" r="3.2" fill="#FFFFFF"/>
+          </svg>
+        `;
+
+        const contentCol = document.createElement('div');
+        contentCol.className = 'flex-1 min-w-0 space-y-1.5';
+        contentCol.innerHTML = `
+          <div class="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-inkMuted dark:text-slate-400">
+            <span class="text-amberGold dark:text-amber-400 font-semibold">IBEX AI</span>
+            <span>&bull;</span>
+            <span class="text-alpineBlue dark:text-sky-400">${personaLabel}</span>
+            <span>&bull;</span>
+            <span>${modelSelect.options[modelSelect.selectedIndex].text.split('•')[0].trim()}</span>
+          </div>
+          <div class="ibex-prose mac-card border border-white dark:border-slate-700/70 rounded-2xl rounded-tl-sm px-5 py-4">
+            ${html}
+          </div>
+        `;
+
+        row.appendChild(avatar);
+        row.appendChild(contentCol);
+      }
+
+      messageList.appendChild(row);
+      scrollViewport.scrollTo({ top: scrollViewport.scrollHeight, behavior: 'smooth' });
+      return sender === 'ai' ? row.querySelector('.ibex-prose') : row;
+    }
+
+    // Execute AI Text/Code or Image Request
+    async function submitTransmission() {
+      const inputVal = promptTextarea.value.trim();
+      if (!inputVal) return;
+
+      isBusy = true;
+      sendButton.disabled = true;
+      promptTextarea.value = '';
+      promptTextarea.style.height = 'auto';
+
+      if (chatHistory.length === 0 && sessionList.firstElementChild) {
+        sessionList.firstElementChild.textContent = inputVal.slice(0, 34) + (inputVal.length > 34 ? '...' : '');
+      }
+
+      createMessageRow('user', `<p class="whitespace-pre-wrap">${escapeHTML(inputVal)}</p>`);
+
+      const hasImagePrefix = inputVal.toLowerCase().startsWith('/image ');
+      const isImageTask = activePersona === 'image' || hasImagePrefix;
+      const cleanQuery = hasImagePrefix ? inputVal.slice(7).trim() : inputVal;
+      const cfg = PERSONA_CONFIG[activePersona] || PERSONA_CONFIG.chatter;
+
+      const responseContainer = createMessageRow('ai', `
+        <div class="flex items-center gap-3 text-xs font-mono text-alpineBlue dark:text-sky-400 py-1">
+          <span class="w-4 h-4 border-2 border-alpineBlue dark:border-sky-400 border-t-transparent rounded-full animate-spin"></span>
+          <span>${isImageTask ? 'RENDERING HIGH-RES ARTIFACT...' : `IBEX ${cfg.label} COMPOSING...`}</span>
+        </div>
+      `);
+
+      try {
+        if (isImageTask) {
+          const img = await puter.ai.txt2img(cleanQuery);
+          img.className = 'w-full max-w-lg rounded-2xl border border-slate-900/10 dark:border-slate-700 shadow-xl mt-2';
+
+          responseContainer.innerHTML = `
+            <div class="text-[11px] font-mono text-amberGold dark:text-amber-400 font-semibold uppercase tracking-wider mb-2">
+              &#10022; GENERATED ARTIFACT: "${escapeHTML(cleanQuery)}"
+            </div>
+          `;
+          responseContainer.appendChild(img);
+
+          const dlLink = document.createElement('a');
+          dlLink.href = img.src;
+          dlLink.download = `ibex-ai-${Date.now()}.png`;
+          dlLink.className = 'inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-xl bg-sky-500/12 hover:bg-sky-500/20 text-alpineBlue dark:text-sky-400 border border-sky-500/25 text-xs font-sans font-semibold transition-colors';
+          dlLink.innerHTML = '<span>&darr; Download High-Res PNG</span>';
+          responseContainer.appendChild(dlLink);
+
+        } else {
+          const chosenModel = modelSelect.value;
+          chatHistory.push({ role: 'user', content: cleanQuery });
+          const recentContext = [
+            { role: 'system', content: cfg.systemPrompt },
+            ...chatHistory.slice(-12)
+          ];
+
+          const result = await puter.ai.chat(recentContext, { model: chosenModel });
+          const outputText = result?.message?.content || (typeof result === 'string' ? result : JSON.stringify(result));
+
+          chatHistory.push({ role: 'assistant', content: outputText });
+          responseContainer.innerHTML = marked.parse(outputText);
+          attachCodeToolbars(responseContainer);
+
+          // Automatically detect and launch any generated HTML/XML/SVG project into Live Preview
+          const codeBlocks = Array.from(responseContainer.querySelectorAll('pre code'));
+          const htmlCodeEl = codeBlocks.find(el =>
+            el.classList.contains('language-html') ||
+            el.classList.contains('language-xml') ||
+            el.classList.contains('language-svg') ||
+            el.innerText.trim().startsWith('<!DOCTYPE') ||
+            el.innerText.trim().startsWith('<html')
+          );
+          if (htmlCodeEl) {
+            runInSandbox(htmlCodeEl.innerText);
+          }
+        }
+      } catch (err) {
+        responseContainer.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-mono">
+            <strong>CONNECTION INTERRUPTED:</strong> ${escapeHTML(err?.message || 'Unable to complete request. Please try again.')}
+          </div>
+        `;
+      } finally {
+        isBusy = false;
+        sendButton.disabled = false;
+        promptTextarea.focus();
+        scrollViewport.scrollTo({ top: scrollViewport.scrollHeight, behavior: 'smooth' });
+      }
+    }
+  </script>
+</body>
+</html>
